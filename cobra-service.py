@@ -1,47 +1,57 @@
-from flask import Flask, request, jsonify
-import subprocess
-import yaml
+"""CobraLayer service: mock COBRA breach simulation + Lex Forensica axiom gate."""
 import os
-import json
+from datetime import datetime, timezone
+
+from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
-@app.route('/health', methods=['GET'])
+BREACH_VECTORS = {
+    "iam_takeover": {"event": "AssumeRole", "risk": 9.2, "aws_role": "admin"},
+    "lateral_movement": {"event": "EC2InstanceConnect", "risk": 8.5},
+    "data_exfil": {"event": "S3Download", "risk": 9.7, "bytes": "2.4TB"},
+}
+
+# Placeholder axiom results (A5-A13); replace with the real Lex Forensica checker.
+AXIOMS_RESULT = {
+    "A5_integrity": "SAT",
+    "A6_sequence": "UNSAT",
+    "A7_verification": "SAT",
+    "A8_regulation": "UNKNOWN",
+    "A9_output_mode": "BLOCKED",
+    "all_sat": False,
+    "o_gate": "BLOCKED",
+}
+
+
+@app.route("/health", methods=["GET"])
 def health():
     return jsonify({"status": "cobra-ready", "lex_forensica": "integrated"})
 
-@app.route('/api/cobra-test', methods=['POST'])
+
+@app.route("/api/cobra-test", methods=["POST"])
 def cobra_test():
-    data = request.json
-    scenario = data.get('scenario', 'iam_takeover')
-    
-    # Mock COBRA simulation (nahraď PaloAlto COBRA když budeš mít)
-    breach_vectors = {
-        'iam_takeover': {'event': 'AssumeRole', 'risk': 9.2, 'aws_role': 'admin'},
-        'lateral_movement': {'event': 'EC2InstanceConnect', 'risk': 8.5},
-        'data_exfil': {'event': 'S3Download', 'risk': 9.7, 'bytes': '2.4TB'}
-    }
-    
-    breach_log = breach_vectors.get(scenario, {'risk': 0})
-    
-    # Mock Lex Forensica A5-A13 (nahraď svým kódem)
-    axioms_result = {
-        "A5_integrity": "SAT",
-        "A6_sequence": "UNSAT",
-        "A7_verification": "SAT",
-        "A8_regulation": "UNKNOWN",
-        "A9_output_mode": "BLOCKED",
-        "all_sat": False,
-        "o_gate": "BLOCKED"
-    }
-    
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "JSON object body required"}), 400
+
+    scenario = data.get("scenario", "iam_takeover")
+    if not isinstance(scenario, str):
+        return jsonify({"error": "scenario must be a string"}), 400
+
     return jsonify({
-        "timestamp": "2026-05-03T14:14:00Z",
+        "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "cobra_scenario": scenario,
-        "breach_log": breach_log,
-        "lex_axioms": axioms_result,
-        "final_status": "BLOCKED - requires human review"
+        "breach_log": BREACH_VECTORS.get(scenario, {"risk": 0}),
+        "lex_axioms": AXIOMS_RESULT,
+        "final_status": "BLOCKED - requires human review",
     })
 
-if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+
+if __name__ == "__main__":
+    # Debug mode exposes the Werkzeug console (remote code execution); opt-in only.
+    app.run(
+        host=os.environ.get("HOST", "127.0.0.1"),
+        port=int(os.environ.get("PORT", "5000")),
+        debug=os.environ.get("FLASK_DEBUG") == "1",
+    )

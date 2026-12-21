@@ -5,20 +5,31 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "install:deps": "npm install"
+    "install:deps": "npm install",
+    "postinstall": "prisma generate",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate deploy"
   },
   "dependencies": {
-    "express": "^4.21.0",
+    "express": "^5.2.0",
     "cors": "^2.8.5",
     "helmet": "^8.0.0",
-    "express-rate-limit": "^7.4.0",
-    "@prisma/client": "^6.0.0",
-    "@google/generative-ai": "^0.21.0",
-    "dotenv": "^16.4.0"
+    "express-rate-limit": "^8.0.0",
+    "@prisma/client": "^7.0.0",
+    "@google/generative-ai": "^0.24.1",
+    "dotenv": "^16.4.0",
+    "@prisma/adapter-pg": "^7.0.0",
+    "pg": "^8.13.0"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.18.0"
   },
   "license": "UNLICENSED",
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "prisma": "^7.0.0"
+  },
+  "overrides": {
+    "effect": "^3.22.6"
+  }
 }

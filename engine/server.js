@@ -5,12 +5,15 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
-const { PrismaClient } = require('@prisma/client');
+const { rateLimit } = require('express-rate-limit');
+const { PrismaPg } = require('@prisma/adapter-pg');
+const { PrismaClient } = require('./generated/prisma/client.ts');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 
 const app = express();
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+});
 
 const ALLOWED_ORIGINS = process.env.ALLOWED_ORIGINS
   ? process.env.ALLOWED_ORIGINS.split(',')
@@ -46,7 +49,8 @@ app.get('/api/cases/:caseId/evidence', async (req, res) => {
 
 // Zajištěný AI Endpoint (Schovává API klíč a obsahuje systémový prompt)
 app.post('/api/ai/audit', aiLimiter, async (req, res) => {
-    const { text, actionType, lang, caseId } = req.body;
+    // Express 5: req.body is undefined when no body is parsed
+    const { text, actionType, lang, caseId } = req.body ?? {};
     
     if (!text) return res.status(400).json({ error: "Chybí text k analýze." });
     // HOLE #10 FIX: Input sanitization — limit length, strip control chars

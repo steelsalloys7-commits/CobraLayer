@@ -3,3 +3,10 @@ prava-a-fakta-dokument.doc
 *.iso
 .env
 node_modules
+.env
+node_modules
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+engine/generated/

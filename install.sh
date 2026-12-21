@@ -11,13 +11,13 @@ echo "╚═══════════════════════�
 
 # Check Node.js
 if ! command -v node &> /dev/null; then
-  echo "ERROR: Node.js >= 18 required. Install from https://nodejs.org"
+  echo "ERROR: Node.js >= 22.18 required. Install from https://nodejs.org"
   exit 1
 fi
 
 NODE_VER=$(node -v | sed 's/v//' | cut -d. -f1)
-if [ "$NODE_VER" -lt 18 ]; then
-  echo "ERROR: Node.js >= 18 required. Found: $(node -v)"
+if [ "$NODE_VER" -lt 22 ]; then
+  echo "ERROR: Node.js >= 22.18 required. Found: $(node -v)"
   exit 1
 fi
 
@@ -27,7 +27,7 @@ echo "✓ Node.js $(node -v)"
 echo ""
 echo "Installing engine dependencies..."
 cd engine
-npm install --production
+npm install
 echo "✓ Engine deps installed"
 
 # Prisma generate (if schema exists)
@@ -45,14 +45,14 @@ echo ""
 echo "══════ VERIFY ══════"
 echo "Files: $(find . -not -path './.git/*' -not -path './engine/node_modules/*' -type f | wc -l)"
 echo "HTML:  architecton/index.html (open with browser, file:// works)"
-echo "API:   cd engine && npm start (requires .env with GEMINI_API_KEY)"
+echo "API:   cd engine && npm start (requires .env with GEMINI_API_KEY and DATABASE_URL)"
 echo ""
 echo "Dependencies (all open source):"
 echo "  express            MIT"
 echo "  cors               MIT"
 echo "  helmet             MIT"
 echo "  express-rate-limit MIT"
-echo "  @prisma/client     Apache-2.0"
+echo "  @prisma/client + adapter-pg (Prisma 7, needs DATABASE_URL)  Apache-2.0"
 echo "  @google/generative-ai Apache-2.0"
 echo "  dotenv             BSD-2-Clause"
 echo ""
