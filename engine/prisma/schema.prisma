@@ -1,0 +1,35 @@
+// Schema inferred from queries in server.js (no schema existed in the repo).
+// Review field types and add migrations before using against real data.
+generator client {
+  provider     = "prisma-client"
+  moduleFormat = "cjs"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Case {
+  id       String          @id @default(cuid())
+  title    String?
+  domain   String?
+  evidence EvidenceEntry[]
+}
+
+model EvidenceEntry {
+  id        String   @id @default(cuid())
+  caseId    String
+  case      Case     @relation(fields: [caseId], references: [id])
+  timestamp DateTime @default(now())
+
+  @@index([caseId, timestamp])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  action    String
+  details   String?
+  createdAt DateTime @default(now())
+}

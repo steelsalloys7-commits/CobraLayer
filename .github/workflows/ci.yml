@@ -1,0 +1,35 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -r requirements.txt
+      - run: python -m py_compile cobra-service.py wsgi.py
+      - run: |
+          python - <<'P'
+          import wsgi
+          c = wsgi.app.test_client()
+          assert c.get("/health").status_code == 200
+          assert c.post("/api/cobra-test", json={"scenario": "data_exfil"}).status_code == 200
+          assert c.post("/api/cobra-test", data="x").status_code == 400
+          P
+  node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cd engine && npm ci && cd .. && for f in engine/server.js engine/cobra.js engine/microlang.js; do node --check $f; done
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t cobralayer .
