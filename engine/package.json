@@ -28,5 +28,8 @@
   "private": true,
   "devDependencies": {
     "prisma": "^7.0.0"
+  },
+  "overrides": {
+    "effect": "^3.22.6"
   }
 }
